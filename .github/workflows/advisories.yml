@@ -1,0 +1,36 @@
+name: Rust advisories
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Read cargo-deny pin
+        id: pin
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PYTHON'
+          import tomllib
+
+          with open(".config/gate-tools.toml", "rb") as config:
+              version = tomllib.load(config)["versions"]["cargo-deny"]
+          print(f"version={version}")
+          PYTHON
+      - uses: taiki-e/install-action@9983c65e42da123ff25d1f78505eb6de315aa172 # v2
+        with:
+          tool: cargo-deny@${{ steps.pin.outputs.version }}
+      - name: Check Rust advisories
+        run: python3 scripts/ci/advisories.py
