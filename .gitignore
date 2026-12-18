@@ -1,3 +1,11 @@
 /target
 .*
 !.gitignore
+!/.github/
+!/.github/workflows/
+!/.github/workflows/advisories.yml
+!/.config/
+!/.config/gate-tools.toml
+
+!/.githooks/
+!/.githooks/pre-push

@@ -232,3 +232,16 @@ One prompt:
 ```sh
 cargo run -- --config acty.toml --prompt "inspect this repo and summarize the actor boundaries"
 ```
+
+## Rust advisories
+
+Run `python3 scripts/ci/advisories.py` from the repository root with Python
+3.11 or newer and Cargo. Install the pinned scanner with
+`cargo install cargo-deny --locked --version 0.22.3`. Enable the local hooks
+with `git config core.hooksPath .githooks`. CI scans main on push and weekly.
+
+The check refreshes the registry index without changing Cargo.lock and
+checks all locked packages, including transitive and optional dependencies.
+In `deny.toml`, each exception needs an advisory `id` and a `reason` ending
+with `Remove when ...`. Set `expiry = "YYYY-MM-DD"` for temporary exceptions.
+Yanks, obsolete exceptions and compatible fixes fail the scan.

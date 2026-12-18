@@ -1,0 +1,7 @@
+[advisories]
+unused-ignored-advisory = "deny"
+patched = "deny"
+yanked = "deny"
+unmaintained = "all"
+unsound = "all"
+ignore = []
