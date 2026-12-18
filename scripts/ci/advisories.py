@@ -8,7 +8,13 @@ from pathlib import Path
 
 
 def check_policy():
-    policy = tomllib.loads(Path("deny.toml").read_text())["advisories"]
+    config = tomllib.loads(Path("deny.toml").read_text())
+    policy = config["advisories"]
+    if policy.get("disable-yank-checking", False) is not False:
+        raise SystemExit("deny.toml requires advisories.disable-yank-checking = false")
+    # cargo-deny also accepts the legacy top-level exclude setting.
+    if config.get("graph", {}).get("exclude") or config.get("exclude"):
+        raise SystemExit("deny.toml requires empty graph.exclude and top-level exclude")
     for key, required in {
         "unused-ignored-advisory": "deny",
         "patched": "deny",
